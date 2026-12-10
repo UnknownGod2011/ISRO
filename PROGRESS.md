@@ -1,6 +1,6 @@
 # Development progress and interface handoff
 
-**Updated:** 2026-12-10. **Status:** development prototype, not a scientific or hardware release. Work is reviewed in [draft PR #1](https://github.com/UnknownGod2011/ISRO/pull/1) on `research/stage1-evaluation`. The main branch is not the development source of truth until review and integration.
+**Updated:** 2026-12-11. **Status:** development prototype, not a scientific or hardware release. Work is reviewed in [draft PR #1](https://github.com/UnknownGod2011/ISRO/pull/1) on `research/stage1-evaluation`. The main branch is not the development source of truth until review and integration.
 
 ## Latest verified evidence
 
@@ -16,6 +16,10 @@
 | Reserved synthetic groups 600-631 | Unopened | Do not generate or evaluate during development |
 
 The cited hosted CI passed on commit `3ed610ea18248b59fe05e63faa340610a46b20b3`. Documentation updates do not imply that a new CI run has completed. The projection-count reduction is a software fixture measurement, not measured FPGA throughput, energy, BRAM or bandwidth.
+
+## Runtime-clipped FP32 extension
+
+Six added regression tests cover the 32x6 right tail at x=608, a bottom-clipped tail, a one-pixel corner and both-narrow cores. All 22 targeted tests passed locally; no mismatch within the unchanged tolerance. The 32x6 tail pair uses 3,800 dense vs 3,344 reuse projection sites (456 saved, 12% for this pair). Both input samples and masks replicate at true scene edges only. See [clipped parity results and reproduction](docs/fp32-clipped-parity.md). The full suite was not rerun locally on this revision; hosted CI and cross-machine checkpoint reproducibility are separate checks. Integer wire semantics remain unfrozen.
 
 ## Reproduce the development handoff
 

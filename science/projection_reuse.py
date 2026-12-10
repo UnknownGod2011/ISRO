@@ -76,10 +76,17 @@ def check_overlap(pair):
     if len(pair) != 2:
         raise ValueError('exactly two adjacent tiles required')
     (a, am), (b, bm) = pair
-    if (a.shape != (1, fi.BANDS, 38, 38) or b.shape != (1, fi.BANDS, 38, 27)
-            or am.shape != a.shape or bm.shape != b.shape
-            or am.dtype != torch.bool or bm.dtype != torch.bool):
-        raise ValueError('fp32-dev-v1 tile/mask shape differs')
+    # Runtime clipped cores are positive and at most 32x32. Both tiles
+    # share a row extent; callers supply adjacent cores and true-edge halos.
+    for x, mask in pair:
+        if (x.ndim != 4 or x.shape[:2] != (1, fi.BANDS)
+                or not all(OVERLAP < n <= 32 + OVERLAP for n in x.shape[-2:])
+                or x.dtype != torch.float32 or x.device.type != 'cpu'
+                or mask.shape != x.shape or mask.dtype != torch.bool
+                or mask.device != x.device or not torch.isfinite(x).all()):
+            raise ValueError('fp32-dev-v1 tile/mask shape or input differs')
+    if a.shape[-2] != b.shape[-2]:
+        raise ValueError('adjacent tiles must have equal padded heights')
     if not torch.equal(am[..., -OVERLAP:], bm[..., :OVERLAP]):
         raise ValueError('mask overlap differs; no reuse')
     if not torch.equal(a[..., -OVERLAP:], b[..., :OVERLAP]):
