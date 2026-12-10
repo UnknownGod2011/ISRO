@@ -33,6 +33,10 @@ OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python -m science.projection_reuse --ou
 
 The interface generator supplies analytic, nontrained FP32 parameters and two adjacent tiles including a clipped edge, expected intermediate values and signed residual output, plus masks and a manifest of array shapes/dtypes/hashes. No dataset download, private file, trained checkpoint or integer specification is needed. Outputs stay in ignored `runs/`. Replicate-at-true-scene-edge is a development fixture policy, not a final acquisition/transport specification.
 
+## Stronger development comparator
+
+[Centered PCA low-rank comparator](docs/low-rank-baseline.md) selects rank 3 using existing calibration groups only. On the unchanged synthetic development inputs, PCA depth MAE A/B is 0.272830/0.273303 pp versus SG 0.337911/0.337610 pp and raw 0.874654/0.887105 pp. Paired background-bootstrap intervals favor PCA over SG on both features. Six new targeted tests passed locally in an isolated source-function replay and two reports are byte-identical. Full hosted regression is separate. No learned training or new data, no reserved-group access; this is not field evidence, nor a published HyDRoS/FastHyDe reproduction. Continue the data qualification hold on model promotion and calibrated export.
+
 ## Cuprite label qualification
 
 See [public-source label audit](docs/cuprite-label-qualification.md) for five candidate geolocated XRD specimen descriptions, a same-flight mineral-mapping comparator and exact geometry-file listings. No registration or pixel labels are accepted: coordinate-to-pixel geometry, sample representativeness, time correspondence and independent absence controls remain open. No further model-selection runs or calibrated exports until the science gate is satisfied.
