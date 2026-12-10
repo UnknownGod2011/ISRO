@@ -4,6 +4,10 @@ Independent research prototype for resource-efficient spectral restoration. This
 
 Development starts with reproducible evaluation utilities and controlled synthetic tests, then verified public datasets and matched floating-point/quantized models. Scientific and hardware claims require measured evidence.
 
+## Development status
+
+See [PROGRESS.md](PROGRESS.md) for the latest verified evidence, reproducible interface fixtures, blockers and next handoffs. Follow [draft PR #1](https://github.com/UnknownGod2011/ISRO/pull/1) for current development work.
+
 ## First software work package
 
 - [Data provenance](docs/data-provenance.md)

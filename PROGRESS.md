@@ -1,0 +1,41 @@
+# Development progress and interface handoff
+
+**Updated:** 2026-12-10. **Status:** development prototype, not a scientific or hardware release. Work is reviewed in [draft PR #1](https://github.com/UnknownGod2011/ISRO/pull/1) on `research/stage1-evaluation`. The main branch is not the development source of truth until review and integration.
+
+## Latest verified evidence
+
+| Work item | Status | Evidence |
+| --- | --- | --- |
+| Dataset-free regression | PASS: 110/110 local tests; hosted fresh checkout, dependency installation and test job succeeded | [CPU CI run 48598907547](https://github.com/UnknownGod2011/ISRO/actions/runs/48598907547), [reproduction](README.md#dataset-free-cpu-regression) |
+| FP32 graph and signed residual | Implemented; nontrained fixtures and synthetic development only | [Model contract](docs/fp32-baseline.md) |
+| Tile/interface version | fp32-dev-v1; 224 bands, BCHW reference and BIP fixture arrays, 3-pixel halo, explicit masks, variable clipped core | [Interface](docs/fp32-interface-v1.md) |
+| Dense vs left-tile projection reuse | Two synthetic cases pass; first mismatch null, observed maximum absolute difference 0.0. 4,940 to 4,484 branch-position projections (9.23% fewer), four batched Conv2d invocations in each schedule | [Reuse parity](docs/fp32-projection-reuse.md) |
+| Known-depth recovery | Tested learned arms did not beat classical denoising on the development benchmark; false dips and negative depth bias observed | [Paired benchmark](docs/paired-benchmark.md), [diversity ablation](docs/diversity-ablation.md), [loss comparison](docs/feature-loss.md) |
+| Real data qualification | Blocked: published mirror checksum is not a measured payload hash; original flight calibration and independent labels remain unverified | [Mirror audit](docs/cuprite-mirror-audit.md), [data provenance](docs/data-provenance.md), [reference audit](docs/usgs-av97-smoke.md) |
+| Science-approved checkpoint, calibrated INT8, full-network RTL | HOLD | No promoted model or integer handoff yet |
+| Reserved synthetic groups 600-631 | Unopened | Do not generate or evaluate during development |
+
+The cited hosted CI passed on commit `3ed610ea18248b59fe05e63faa340610a46b20b3`. Documentation updates do not imply that a new CI run has completed. The projection-count reduction is a software fixture measurement, not measured FPGA throughput, energy, BRAM or bandwidth.
+
+## Reproduce the development handoff
+
+Use the exact dependency installation in [README.md](README.md#dataset-free-cpu-regression), then:
+
+```sh
+bash scripts/test-cpu.sh
+OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python -m science.fp32_interface --output-dir runs/fp32-dev-v1
+OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python -m science.projection_reuse --output runs/fp32-reuse.json
+```
+
+The interface generator supplies analytic, nontrained FP32 parameters and two adjacent tiles including a clipped edge, expected intermediate values and signed residual output, plus masks and a manifest of array shapes/dtypes/hashes. No dataset download, private file, trained checkpoint or integer specification is needed. Outputs stay in ignored `runs/`. Replicate-at-true-scene-edge is a development fixture policy, not a final acquisition/transport specification.
+
+## Next handoffs and acceptance gates
+
+1. **Science/data:** establish source bytes and hashes, flight/scene identity, product-specific wavelength/FWHM, radiometry, validity masks, reuse rights, independent label registration and leakage-safe splits. Do not assume matching band counts establish calibration.
+2. **Hardware/interface:** review the current operator graph, tile descriptors, BIP mapping, masks, true-edge handling and raw signed bypass. Reconcile projection index/lifetime, ports/banks, DDR read/write traffic and buffering using the same graph; keep modeled estimates separate from measured harness results. No final packet ABI or integer rounding/scales are approved.
+3. **FP32 science gate:** after data qualification, compare known-depth recovery and downstream detection against raw, smoother and strong conventional controls. Select using development/calibration only; justify margins and report paired uncertainty. Negative results remain evidence. Pause further synthetic loss searches while the data blocker remains.
+4. **Precision and implementation:** only after a science-approved FP32 model, pin the matching weights, calibration, integer arithmetic and golden vectors. Evaluate the simplest passing design first; promote additional computation-saving variants only with matched scientific and end-to-end cost evidence. Require Python/integer/RTL/physical parity and measured full-network timing, traffic and power before making those claims.
+
+## Contributor synchronization
+
+Read this page and the draft PR before changing an interface or running an experiment. Record the exact revision, commands, test status, measured versus estimated evidence, first mismatch if any, blockers and next handoff. Keep work on separate branches; do not merge or publish raw data, private correspondence, restricted files, secrets or unsupported scientific/hardware claims.
