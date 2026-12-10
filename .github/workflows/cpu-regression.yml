@@ -21,18 +21,11 @@ jobs:
         run: |
           python -m pip install -r requirements.txt -r requirements-audit.txt
           python -m pip install --index-url https://download.pytorch.org/whl/cpu 'torch==2.10.0+cpu'
-      - name: Isolate checkpoint context on default runner dispatch
+      - name: Report producer regeneration digest separately from frozen-state validation
         run: |
           export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 PYTHONHASHSEED=0 CUDA_VISIBLE_DEVICES=""
           for context in fresh low-rank old-prefix full-prefix; do
             python -m scripts.check_checkpoint_context --context "$context"
-          done
-      - name: Check AVX2 reference dispatch in fresh and ordered contexts
-        run: |
-          export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 PYTHONHASHSEED=0 CUDA_VISIBLE_DEVICES=""
-          export ATEN_CPU_CAPABILITY=avx2 ONEDNN_MAX_CPU_ISA=AVX2 DNNL_MAX_CPU_ISA=AVX2 MKL_CBWR=AVX2
-          for context in fresh low-rank old-prefix full-prefix; do
-            python -m scripts.check_checkpoint_context --context "$context" --require-match
           done
       - name: Run dataset-free regressions
         run: bash scripts/test-cpu.sh

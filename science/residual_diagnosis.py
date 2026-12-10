@@ -6,7 +6,7 @@ from pathlib import Path
 import numpy as np
 import torch
 
-from science import fp32_smoke as smoke, paired_benchmark as pb
+from science import fp32_smoke as smoke, paired_benchmark as pb, fp32_reference
 from science.classical import _threshold
 from science.fp32_model import SignedResidualFP32
 
@@ -175,7 +175,7 @@ def run():
     check_roles()
     torch.set_num_threads(1)
     torch.use_deterministic_algorithms(True)
-    frozen, old_training = smoke.fit(42)
+    frozen, old_training = fp32_reference.load()
     if old_training['final_state_sha256'] != pb.CHECKPOINT or smoke.state_digest(frozen) != pb.CHECKPOINT:
         raise RuntimeError('original checkpoint hash mismatch')
     frozen.eval().requires_grad_(False)

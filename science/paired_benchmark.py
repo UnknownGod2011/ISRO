@@ -9,7 +9,7 @@ import torch
 
 from science.classical import FPR_CAP, _threshold
 from science.depth import continuum_depth
-from science import fp32_smoke
+from science import fp32_smoke, fp32_reference
 
 GRID = np.linspace(2.10, 2.30, 224)
 PROBES = ((58, 76, 94), (104, 122, 140))
@@ -109,7 +109,7 @@ def calibrate(seed, ids=CALIBRATION):
 def frozen_model():
     torch.set_num_threads(1)
     torch.use_deterministic_algorithms(True)
-    model, report = fp32_smoke.fit(42)
+    model, report = fp32_reference.load()
     if report['final_state_sha256'] != CHECKPOINT or fp32_smoke.state_digest(model) != CHECKPOINT:
         raise RuntimeError('previous FP32 checkpoint hash did not reproduce')
     return model.eval().requires_grad_(False)

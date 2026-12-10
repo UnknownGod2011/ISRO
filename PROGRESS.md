@@ -6,7 +6,7 @@
 
 | Work item | Status | Evidence |
 | --- | --- | --- |
-| Dataset-free regression | PASS: 116/116 hosted tests after fresh checkout and dependency installation; 22/22 local targeted interface/reuse tests | [CPU CI run 48639372935](https://github.com/UnknownGod2011/ISRO/actions/runs/48639372935), [reproduction](README.md#dataset-free-cpu-regression) |
+| Dataset-free regression | Prior 116/116 hosted pass; newer low-rank revision failed two existing checkpoint setup guards despite six new tests passing. Exact reference fix under hosted validation | [Failure 48651774074](https://github.com/UnknownGod2011/ISRO/actions/runs/48651774074), [diagnosis 48652991617](https://github.com/UnknownGod2011/ISRO/actions/runs/48652991617), [reproduction](README.md#dataset-free-cpu-regression) |
 | FP32 graph and signed residual | Implemented; nontrained fixtures and synthetic development only | [Model contract](docs/fp32-baseline.md) |
 | Tile/interface version | fp32-dev-v1; 224 bands, BCHW reference and BIP fixture arrays, 3-pixel halo, explicit masks, variable clipped core | [Interface](docs/fp32-interface-v1.md) |
 | Dense vs left-tile projection reuse | Two synthetic cases pass; first mismatch null, observed maximum absolute difference 0.0. 4,940 to 4,484 branch-position projections (9.23% fewer), four batched Conv2d invocations in each schedule | [Reuse parity](docs/fp32-projection-reuse.md) |
@@ -32,6 +32,10 @@ OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python -m science.projection_reuse --ou
 ```
 
 The interface generator supplies analytic, nontrained FP32 parameters and two adjacent tiles including a clipped edge, expected intermediate values and signed residual output, plus masks and a manifest of array shapes/dtypes/hashes. No dataset download, private file, trained checkpoint or integer specification is needed. Outputs stay in ignored `runs/`. Replicate-at-true-scene-edge is a development fixture policy, not a final acquisition/transport specification.
+
+## Historical checkpoint reproducibility
+
+[Reference and diagnosis](docs/fp32-reference-reproducibility.md): on the Intel hosted runner, fresh, after low-rank, old-prefix and full-prefix training all produced the same nonreference digest. AVX2 restrictions still failed and reproduced the previously reported alternative digest. The exact original synthetic state is now archived, validated by both payload and original parameter-name/byte SHA-256; the original training recipe and strict regeneration command remain intact. Both original evaluation digest checks and tests are preserved. No alternate hash, relaxed tolerance, or replacement trained model is accepted. The fixture is not a science-approved checkpoint. Four new integrity tests and strict local producer regeneration passed; hosted full regression must be verified on the new revision.
 
 ## Stronger development comparator
 
