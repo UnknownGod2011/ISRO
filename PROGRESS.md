@@ -33,6 +33,10 @@ OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python -m science.projection_reuse --ou
 
 The interface generator supplies analytic, nontrained FP32 parameters and two adjacent tiles including a clipped edge, expected intermediate values and signed residual output, plus masks and a manifest of array shapes/dtypes/hashes. No dataset download, private file, trained checkpoint or integer specification is needed. Outputs stay in ignored `runs/`. Replicate-at-true-scene-edge is a development fixture policy, not a final acquisition/transport specification.
 
+## Cuprite label qualification
+
+See [public-source label audit](docs/cuprite-label-qualification.md) for five candidate geolocated XRD specimen descriptions, a same-flight mineral-mapping comparator and exact geometry-file listings. No registration or pixel labels are accepted: coordinate-to-pixel geometry, sample representativeness, time correspondence and independent absence controls remain open. No further model-selection runs or calibrated exports until the science gate is satisfied.
+
 ## Next handoffs and acceptance gates
 
 1. **Science/data:** establish source bytes and hashes, flight/scene identity, product-specific wavelength/FWHM, radiometry, validity masks, reuse rights, independent label registration and leakage-safe splits. Do not assume matching band counts establish calibration.
