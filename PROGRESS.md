@@ -41,6 +41,10 @@ The interface generator supplies analytic, nontrained FP32 parameters and two ad
 
 [Centered PCA low-rank comparator](docs/low-rank-baseline.md) selects rank 3 using existing calibration groups only. On the unchanged synthetic development inputs, PCA depth MAE A/B is 0.272830/0.273303 pp versus SG 0.337911/0.337610 pp and raw 0.874654/0.887105 pp. Paired background-bootstrap intervals favor PCA over SG on both features. Six new targeted tests passed locally in an isolated source-function replay and two reports are byte-identical. Full hosted regression is separate. No learned training or new data, no reserved-group access; this is not field evidence, nor a published HyDRoS/FastHyDe reproduction. Continue the data qualification hold on model promotion and calibrated export.
 
+## Unlabeled local Cuprite pilot
+
+[Reproducible pilot CLI and fixture report](docs/cuprite-unlabeled-pilot.md): fixed SG window 21 and centered rank-3 PCA, explicit native ROI/probes, checksum-first ENVI input, one input-defined complete-case pixel mask, and paired depth-shift distributions (raw is not truth). No real scene run: local verified raster and product-specific metadata remain unavailable. Fabricated 6x6x26 fixture retained 32/36 common pixels and 873/900 selected samples. Seven targeted tests passed locally using the original reader and depth module; repeat CLI report byte-identical. No labels, mineral detection, model selection, reserved holdout access or calibrated exports. Full hosted regression for this addition is a separate check.
+
 ## Cuprite label qualification
 
 See [public-source label audit](docs/cuprite-label-qualification.md) for five candidate geolocated XRD specimen descriptions, a same-flight mineral-mapping comparator and exact geometry-file listings. No registration or pixel labels are accepted: coordinate-to-pixel geometry, sample representativeness, time correspondence and independent absence controls remain open. No further model-selection runs or calibrated exports until the science gate is satisfied.
