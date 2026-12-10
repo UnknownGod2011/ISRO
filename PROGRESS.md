@@ -6,7 +6,7 @@
 
 | Work item | Status | Evidence |
 | --- | --- | --- |
-| Dataset-free regression | PASS: 110/110 local tests; hosted fresh checkout, dependency installation and test job succeeded | [CPU CI run 48598907547](https://github.com/UnknownGod2011/ISRO/actions/runs/48598907547), [reproduction](README.md#dataset-free-cpu-regression) |
+| Dataset-free regression | PASS: 116/116 hosted tests after fresh checkout and dependency installation; 22/22 local targeted interface/reuse tests | [CPU CI run 48639372935](https://github.com/UnknownGod2011/ISRO/actions/runs/48639372935), [reproduction](README.md#dataset-free-cpu-regression) |
 | FP32 graph and signed residual | Implemented; nontrained fixtures and synthetic development only | [Model contract](docs/fp32-baseline.md) |
 | Tile/interface version | fp32-dev-v1; 224 bands, BCHW reference and BIP fixture arrays, 3-pixel halo, explicit masks, variable clipped core | [Interface](docs/fp32-interface-v1.md) |
 | Dense vs left-tile projection reuse | Two synthetic cases pass; first mismatch null, observed maximum absolute difference 0.0. 4,940 to 4,484 branch-position projections (9.23% fewer), four batched Conv2d invocations in each schedule | [Reuse parity](docs/fp32-projection-reuse.md) |
@@ -15,11 +15,11 @@
 | Science-approved checkpoint, calibrated INT8, full-network RTL | HOLD | No promoted model or integer handoff yet |
 | Reserved synthetic groups 600-631 | Unopened | Do not generate or evaluate during development |
 
-The cited hosted CI passed on commit `3ed610ea18248b59fe05e63faa340610a46b20b3`. Documentation updates do not imply that a new CI run has completed. The projection-count reduction is a software fixture measurement, not measured FPGA throughput, energy, BRAM or bandwidth.
+The cited hosted CI ran all 116 tests in 5.204 s and passed on commit `aa6bcc98b16821ec532bedcc30e2b67098b953b7` (job 149484410597). Earlier CI on `3ed610ea18248b59fe05e63faa340610a46b20b3` also passed. Documentation updates do not imply that a new CI run has completed. The projection-count reduction is a software fixture measurement, not measured FPGA throughput, energy, BRAM or bandwidth.
 
 ## Runtime-clipped FP32 extension
 
-Six added regression tests cover the 32x6 right tail at x=608, a bottom-clipped tail, a one-pixel corner and both-narrow cores. All 22 targeted tests passed locally; no mismatch within the unchanged tolerance. The 32x6 tail pair uses 3,800 dense vs 3,344 reuse projection sites (456 saved, 12% for this pair). Both input samples and masks replicate at true scene edges only. See [clipped parity results and reproduction](docs/fp32-clipped-parity.md). The full suite was not rerun locally on this revision; hosted CI and cross-machine checkpoint reproducibility are separate checks. Integer wire semantics remain unfrozen.
+Six added regression tests cover the 32x6 right tail at x=608, a bottom-clipped tail, a one-pixel corner and both-narrow cores. All 22 targeted tests passed locally; no mismatch within the unchanged tolerance. The 32x6 tail pair uses 3,800 dense vs 3,344 reuse projection sites (456 saved, 12% for this pair). Both input samples and masks replicate at true scene edges only. See [clipped parity results and reproduction](docs/fp32-clipped-parity.md). The full suite was not rerun locally on this revision; the hosted full suite passed as noted above. Cross-machine regeneration of the trained smoke checkpoint remains a separate open reproducibility issue: a local backend toggle changed raw parameter bytes. Keep the strict digest guard and separate analytic-fixture parity from checkpoint identity. Integer wire semantics remain unfrozen.
 
 ## Reproduce the development handoff
 
@@ -39,6 +39,12 @@ The interface generator supplies analytic, nontrained FP32 parameters and two ad
 2. **Hardware/interface:** review the current operator graph, tile descriptors, BIP mapping, masks, true-edge handling and raw signed bypass. Reconcile projection index/lifetime, ports/banks, DDR read/write traffic and buffering using the same graph; keep modeled estimates separate from measured harness results. No final packet ABI or integer rounding/scales are approved.
 3. **FP32 science gate:** after data qualification, compare known-depth recovery and downstream detection against raw, smoother and strong conventional controls. Select using development/calibration only; justify margins and report paired uncertainty. Negative results remain evidence. Pause further synthetic loss searches while the data blocker remains.
 4. **Precision and implementation:** only after a science-approved FP32 model, pin the matching weights, calibration, integer arithmetic and golden vectors. Evaluate the simplest passing design first; promote additional computation-saving variants only with matched scientific and end-to-end cost evidence. Require Python/integer/RTL/physical parity and measured full-network timing, traffic and power before making those claims.
+
+## Immediate review tasks (not an integer interface freeze)
+
+- Hardware review: reproduce the clipped-pair tests; audit left-only cache lifetime, runtime tile origin/core/halo, validity propagation, input/output word counts and stall/reset/end-of-frame semantics. Use test-only traffic to account for masks, descriptors and both DDR directions. Keep the pre-ReLU FP32 cache boundary distinct from any proposed quantized stored boundary. Reconcile ports and bank allocation before approving a stored cut; no new network RTL freeze.
+- Joint interface review: explicitly choose raw sensor versus preprocessed model input/output domains, coding, scale/offset, mask packing and bit order. Invalid FP32 model slots copy the model input exactly; preservation of a sensor code across preprocessing requires a separate raw bypass and agreed output representation. For an eventual integer golden contract, cover spectral gaps, fully invalid neighborhoods, a valid neighbor with an invalid center, and both saturation directions. No candidate format or scale is approved by this page.
+- Science/data: resolve payload integrity, acquisition-specific metadata and independent label qualification before resuming model-selection experiments. For checkpoint reproducibility, record the environment, initial/input and per-update parameter digests, identify the first mismatch, and keep the existing expected hash and tests intact. An eventual versioned immutable reference checkpoint must retain the verified parameter identity; a newly regenerated but different digest is not a substitute.
 
 ## Contributor synchronization
 
