@@ -18,4 +18,6 @@ print(f'Python {actual[0]}, NumPy {actual[1]}, SciPy {actual[2]}, PyTorch {actua
 if actual != expected or torch.version.cuda is not None or torch.version.hip is not None:
     raise SystemExit(f'Use the pinned CPU environment: {expected}')
 PY
+# Pin dispatch before Python imports numerical libraries. Keep exact digest guards.
+export ATEN_CPU_CAPABILITY=avx2 ONEDNN_MAX_CPU_ISA=AVX2 DNNL_MAX_CPU_ISA=AVX2 MKL_CBWR=AVX2
 python -m unittest discover -s tests -v
