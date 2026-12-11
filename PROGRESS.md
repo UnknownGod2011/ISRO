@@ -1,6 +1,19 @@
 # Development progress and interface handoff
 
-**Updated:** 2026-12-11. **Status:** development prototype, not a scientific or hardware release. Work is reviewed in [draft PR #1](https://github.com/UnknownGod2011/ISRO/pull/1) on `research/stage1-evaluation`. The main branch is not the development source of truth until review and integration.
+**Updated:** 2026-12-12. **Status:** development prototype, not a scientific or hardware release. Work is reviewed in [draft PR #1](https://github.com/UnknownGod2011/ISRO/pull/1) on `research/stage1-evaluation`. The main branch is not the development source of truth until review and integration.
+
+## 2026-12-12 source and verification update
+
+| Gate | Status | Evidence |
+| --- | --- | --- |
+| Native Cuprite source bytes | PASS | JPL raster, header and calibration retrieved and hashed. Zero differences across 70,418,432 values versus the pinned MAT mirror. [Source verification](docs/native-source-verification.md) |
+| Native pilot, lab spectra and field labels | BLOCKED | Native channel eligibility and invalid codes remain undocumented. USGS AV97 record download unavailable. No registered independent field truth. [Eligibility record](docs/data-qualification.json) |
+| Protocol and development science | Review draft; development FP32 FAIL | Split guard now accepts reviewed specimen manifests and rejects cross-role constituents and byte duplicates. Pinned development reports reproduced. FP32 smoke checkpoint loses to SG; centered PCA is the stronger conventional development control. [Science protocol](docs/science-protocol.md) |
+| FP32 fixture parity | PASS | Nine analytic tiles, independent NumPy oracle, maximum difference 8.94e-8; exact invalid bypass. [Handoff and commands](docs/HANDOFF.md) |
+| Hardware sizing | Modeled only | Operator/traffic ledger and three schedules; packed folded rows size to 107 RAMB36E1 before added ports and reserves. [Handoff](docs/HANDOFF.md#resource-review) |
+| Science-approved FP32, calibrated integer, RTL/board, final holdout | BLOCKED / NOT RUN | Native pilot held, joint ABI pending, calibrated INT8 and SNN held, reserved synthetic groups unopened. [Public research scope](docs/research-scope.md) |
+
+The pinned local baseline passed 133 tests on `3b0ea4410242804025a1a934f74fa0f1f95635ca` ([base Actions run](https://github.com/UnknownGod2011/ISRO/actions/runs/48741644308)). The review branch adds 11 regressions. The strict producer regeneration matched the preserved original state on the local AMD host. Earlier evidence below records historical revisions and fixtures.
 
 ## Latest verified evidence
 

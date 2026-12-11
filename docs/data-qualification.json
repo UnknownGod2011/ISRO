@@ -1,0 +1,109 @@
+{
+  "schema_version": 1,
+  "checked_date": "2026-12-12",
+  "source_revision_before_audit": "3b0ea4410242804025a1a934f74fa0f1f95635ca",
+  "sources": [
+    {
+      "acquisition_id": "f970619t01p02r02",
+      "scene_id": "f970619t01p02_r02_sc03",
+      "byte_verification": "PASS",
+      "pilot_eligibility": "BLOCKED",
+      "label_eligibility": "BLOCKED",
+      "product": "JPL inverted reflectance",
+      "directory": "https://avng.jpl.nasa.gov/pub/ABoselli/f970619t01p02_r02c/",
+      "download_terms": "JPL free standard data listing; no redistribution review performed",
+      "artifacts": [
+        {
+          "member": "f970619t01p02_r02_sc03.a.rfl",
+          "bytes": 140836864,
+          "sha256": "7070d75c7e7c0622bfba31cd0976fcf4b016a7859e9b5334b474b1121d3d1d05"
+        },
+        {
+          "member": "f970619t01p02_r02_sc03.a.hdr",
+          "bytes": 256,
+          "sha256": "9c3d179c4903b268016e0d3116d66c5c8e7bb55c03f42b51cb786e2c5c21c3f7"
+        },
+        {
+          "member": "f970619t01p02_r02.rfl.a.readme",
+          "bytes": 41511,
+          "sha256": "bf66c02e940056c17d12341d34300719a4173c62d30288ed81c12017dfe89b45"
+        },
+        {
+          "member": "f970619t01p02_r02.a.spc",
+          "bytes": 18144,
+          "sha256": "3b636213a3b372d2d84de87cff40230b8b9961394fa2f2f055e5a89bf1e5724d"
+        },
+        {
+          "member": "f970619t01p02_r02.a.avhdr",
+          "bytes": 6480,
+          "sha256": "dbd37d1eb665333a7b0bd67cd25d7ad3035188a8f745b28d2b0cde10119c8d3b"
+        }
+      ],
+      "shape_yxc": [512, 614, 224],
+      "raster_dtype": ">i2",
+      "raster_offset_bytes": 0,
+      "integer_counts_per_reflectance_unit": 10000,
+      "spectral_calibration": {
+        "source": "accompanying flight .spc; inversion-input lineage unresolved",
+        "units": "nm",
+        "channels_one_based": [1, 224],
+        "wavelength_range_nm": [369.85, 2506.81],
+        "gaussian_equivalent_fwhm_range_nm": [8.3, 11.18],
+        "nonascending_channel_transitions_one_based": [[32, 33], [96, 97], [160, 161]],
+        "candidate_probe_centers_nm": {"190": 2168.69, "194": 2208.60}
+      },
+      "band_eligibility_rule": null,
+      "invalid_reflectance_rule": null,
+      "pixel_geolocation": null,
+      "mirror": {
+        "url": "https://huggingface.co/datasets/danaroth/cuprite/resolve/889f095bd6831210222b1cc175e13a8c643efec5/Cuprite_f970619t01p02_r02_sc03.a.rfl.mat",
+        "bytes": 95320136,
+        "sha256": "2c9fa8b09a7587e5ae9680ea0cb5763b214e9042c9950cdbadbdfeee6cff5086",
+        "variable": "X",
+        "values_compared": 70418432,
+        "mismatched_values": 0,
+        "download_terms": "mirror license unknown; no redistribution"
+      }
+    },
+    {
+      "acquisition_id": "jpl-cuprite-1995-rtgc",
+      "pilot_eligibility": "BLOCKED",
+      "label_eligibility": "BLOCKED",
+      "header_url": "https://popo.jpl.nasa.gov/1995_cuprite_RTGC_rfl_cube/cuprite.95.cal.rtgc.v.hdr",
+      "header_bytes": 3139,
+      "header_sha256": "6f4c44a5ed14134e4a577456dd292d6bb42c6f1c06aeae1a348ba3800191b77e",
+      "shape_yxc": [972, 614, 224],
+      "raster_layout": "little-endian int16 BIL",
+      "raster_offset_bytes": 1228,
+      "zip_directory_check": {
+        "url": "https://popo.jpl.nasa.gov/1995_cuprite_RTGC_rfl_cube/cuprite_1995_L2.zip",
+        "archive_bytes_reported_by_content_range": 215031752,
+        "range_start": 214966216,
+        "range_bytes": 65536,
+        "range_sha256": "a6806c0b2f1ea9f457e3e786c47fd8dd6c36d591508a8837d298ee624b8f2828",
+        "members": ["cuprite.95.cal.rtgc.v", "__MACOSX/._cuprite.95.cal.rtgc.v", "cuprite.95.cal.rtgc.v.hdr", "__MACOSX/._cuprite.95.cal.rtgc.v.hdr"],
+        "header_matches_loose_file": true
+      },
+      "reason": "Header lacks explicit units, FWHM, BBL, nodata, scale, and CRS. The L2 ZIP directory and matching member header were inspected by range; there are no additional calibration or geometry members. Raster unexamined."
+    },
+    {
+      "acquisition_id": "pre-delta-x-aviris-ng-2015-2016",
+      "registry": "https://doi.org/10.3334/ORNLDAAC/1826",
+      "pilot_eligibility": "PROPOSAL",
+      "label_eligibility": "BLOCKED",
+      "reason": "Documented band quality and -9999 invalid code for own L2 products; different band grid and location without qualified Cuprite mineral references. Review actual granule/header and sensor response before any method use."
+    },
+    {
+      "source_id": "usgs-v7-s07-av97",
+      "registry": "https://doi.org/10.5066/F7RR1WDJ",
+      "ascii_catalog": "https://www.sciencebase.gov/catalog/item/586e8c88e4b0f5ce109fccae",
+      "laboratory_eligibility": "BLOCKED",
+      "reason": "Catalog text available; original archive, specimens, wavelength and FWHM bytes were unavailable in this session. The catalog convention cannot be assigned to JPL raster data."
+    }
+  ],
+  "accepted_specimen_records": [],
+  "accepted_geographic_label_records": [],
+  "approved_split_manifest": null,
+  "approved_detector_thresholds": null,
+  "reserved_groups": {"start": 600, "end_inclusive": 631, "accessed": false}
+}

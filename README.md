@@ -8,6 +8,8 @@ Development starts with reproducible evaluation utilities and controlled synthet
 
 See [PROGRESS.md](PROGRESS.md) for the latest verified evidence, reproducible interface fixtures, blockers and next handoffs. Follow [draft PR #1](https://github.com/UnknownGod2011/ISRO/pull/1) for current development work.
 
+[Development handoff and reproduction](docs/HANDOFF.md) · [Data qualification](docs/native-source-verification.md) · [Science protocol](docs/science-protocol.md)
+
 ## First software work package
 
 - [Data provenance](docs/data-provenance.md)
