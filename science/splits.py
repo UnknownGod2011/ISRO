@@ -2,6 +2,7 @@
 from collections.abc import Mapping
 from math import isfinite
 from numbers import Real
+import re
 
 import numpy as np
 
@@ -79,6 +80,48 @@ def validate_splits(records, *, buffer=0):
         raise ValueError('manifest must contain train, validation, calibration and test')
     return {'split_counts': counts, 'acquisition_count': len(acquisitions),
             'block_id_count': len(blocks), 'spatial_frame': frame, 'buffer': gap}
+
+
+
+def validate_specimen_splits(records):
+    """Validate role isolation for reviewed physical specimens and mixtures.
+
+    Each record names every physical source specimen, including constituents of
+    mixtures. ID aliases must be resolved by the provenance review before this
+    check. Content SHA-256 means the reflectance record, not its shared grid.
+    """
+    counts = dict.fromkeys(ROLES, 0)
+    specimen_roles, digest_roles = {}, {}
+    record_ids = set()
+    for record in records:
+        if not isinstance(record, Mapping):
+            raise ValueError('each specimen record must be a mapping')
+        role = _text(record.get('split'), 'split')
+        if role not in counts:
+            raise ValueError(f'unknown split: {role}')
+        record_id = _text(record.get('record_id'), 'record_id')
+        if record_id in record_ids:
+            raise ValueError(f'duplicate record ID: {record_id}')
+        record_ids.add(record_id)
+        digest = _text(record.get('reflectance_sha256'), 'reflectance_sha256')
+        if re.fullmatch(r'[0-9a-f]{64}', digest) is None:
+            raise ValueError('reflectance_sha256 must be 64 lowercase hexadecimal digits')
+        sources = record.get('physical_specimen_ids')
+        if not isinstance(sources, (list, tuple)) or not sources:
+            raise ValueError('every record needs physical specimen IDs')
+        specimens = [_text(source, 'physical_specimen_ids') for source in sources]
+        if len(set(specimens)) != len(specimens):
+            raise ValueError('physical specimen IDs must be unique within a record')
+        if digest_roles.setdefault(digest, role) != role:
+            raise ValueError(f'reflectance digest shared across splits: {digest}')
+        for specimen in specimens:
+            if specimen_roles.setdefault(specimen, role) != role:
+                raise ValueError(f'physical specimen shared across splits: {specimen}')
+        counts[role] += 1
+    if not all(counts.values()):
+        raise ValueError('manifest must contain train, validation, calibration and test')
+    return {'split_record_counts': counts, 'unique_physical_specimens': len(specimen_roles),
+            'unique_reflectance_records': len(digest_roles)}
 
 
 def directional_counts(labels, predictions):

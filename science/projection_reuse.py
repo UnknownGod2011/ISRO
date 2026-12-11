@@ -93,6 +93,17 @@ def check_overlap(pair):
         raise ValueError('sample overlap differs; no reuse')
 
 
+
+def scene_pair_at(scene, mask, left, right):
+    """Extract a left/right pair from one scene using explicit (y, x, h, w)."""
+    y, x, h, w = left
+    ry, rx, rh, rw = right
+    if (y != ry or h != rh or x + w != rx
+            or not all(1 <= size <= 32 for size in (h, w, rw))):
+        raise ValueError('left/right tile cores must be horizontally adjacent on one row')
+    return [fi.extract(scene, mask, (ty, tx), (th, tw))
+            for ty, tx, th, tw in (left, right)]
+
 def schedule(pair, reuse):
     """Execute original forward with instrumented branch projections only."""
     check_overlap(pair)
