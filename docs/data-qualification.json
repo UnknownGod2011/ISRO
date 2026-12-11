@@ -75,7 +75,16 @@
       "shape_yxc": [972, 614, 224],
       "raster_layout": "little-endian int16 BIL",
       "raster_offset_bytes": 1228,
-      "reason": "Header lacks explicit units, FWHM, BBL, nodata, scale, and CRS. Separate L2 zip listed; bounded central-directory retrieval timed out. Raster unexamined."
+      "zip_directory_check": {
+        "url": "https://popo.jpl.nasa.gov/1995_cuprite_RTGC_rfl_cube/cuprite_1995_L2.zip",
+        "archive_bytes_reported_by_content_range": 215031752,
+        "range_start": 214966216,
+        "range_bytes": 65536,
+        "range_sha256": "a6806c0b2f1ea9f457e3e786c47fd8dd6c36d591508a8837d298ee624b8f2828",
+        "members": ["cuprite.95.cal.rtgc.v", "__MACOSX/._cuprite.95.cal.rtgc.v", "cuprite.95.cal.rtgc.v.hdr", "__MACOSX/._cuprite.95.cal.rtgc.v.hdr"],
+        "header_matches_loose_file": true
+      },
+      "reason": "Header lacks explicit units, FWHM, BBL, nodata, scale, and CRS. The L2 ZIP directory and matching member header were inspected by range; there are no additional calibration or geometry members. Raster unexamined."
     },
     {
       "acquisition_id": "pre-delta-x-aviris-ng-2015-2016",
